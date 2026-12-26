@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thi Thử Mạng Máy Tính Căn Bản — Ngân hàng 396 câu</title>
+  <meta name="description" content="Web thi thử và ôn tập trắc nghiệm Mạng máy tính căn bản (NEES330380) gồm 396 câu hỏi kèm sơ đồ mạng, chia từng chương và phòng thi thử đếm ngược." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" title="Về trang chủ">
+        <div class="brand-logo">MMT</div>
+        <div>
+          <div class="brand-title">Thi Thử Mạng Máy Tính Căn Bản</div>
+          <div class="brand-sub">NEES330380 • 396 câu hỏi kèm sơ đồ • Thi thử &amp; Ôn từng chương</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm hidden" id="backHomeBtn">← Trang chủ</button>
+        <button class="btn btn-icon" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-badge">🎓 Phòng thi thử chuẩn • Tối ưu cho điện thoại &amp; máy tính</div>
+          <h1>Web Thi Thử Trắc Nghiệm Mạng Máy Tính</h1>
+          <p>Sinh đề thi thử ngẫu nhiên cân đối các chương có đồng hồ đếm ngược (45 / 60 / 90 phút hoặc không giới hạn), kèm ôn tập riêng từng chương từ ngân hàng 396 câu hỏi Moodle.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="statTotal">396</div>
+            <div class="hero-stat-lbl">Tổng số câu</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="statDone">0</div>
+            <div class="hero-stat-lbl">Đã làm đúng</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val" id="statWrong">0</div>
+            <div class="hero-stat-lbl">Cần ôn lại</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved session resume banner -->
+      <div id="resumeBanner" class="resume-banner hidden">
+        <div class="resume-info">
+          Bạn đang làm dở bài <strong id="resumeQuizTitle"></strong> (<span id="resumeProgress"></span>). Muốn làm tiếp không?
+        </div>
+        <div class="resume-actions">
+          <button class="btn btn-primary btn-sm" id="resumeContinueBtn">Làm tiếp ngay</button>
+          <button class="btn btn-sm" id="resumeDiscardBtn">Bỏ bài dở</button>
+        </div>
+      </div>
+
+      <!-- Mock Exam Room (Phòng Thi Thử) -->
+      <div class="section-heading">
+        <span>📝 Phòng Thi Thử Chuẩn Đề Thi Cuối Kỳ</span>
+      </div>
+      <div class="mock-exam-card">
+        <div class="mock-exam-header">
+          <div>
+            <span class="chapter-tag" style="background: rgba(16, 185, 129, 0.14); color: var(--success);">Thi thử mô phỏng thi thật • Nộp bài mới chấm</span>
+            <h2>Tạo đề thi thử ngẫu nhiên</h2>
+            <p class="chapter-desc">Tự động bốc câu hỏi cân đối theo tỉ lệ từ Phần 0 và Chương 1–6, trộn thứ tự câu &amp; đáp án, đếm ngược và tự động nộp khi hết giờ.</p>
+          </div>
+        </div>
+        <div class="mock-controls-grid">
+          <div class="setting-group">
+            <div class="setting-label">Số lượng câu hỏi</div>
+            <div class="pill-selector" id="mockCountSelector">
+              <button type="button" data-count="40">40 câu</button>
+              <button type="button" data-count="50" class="active">50 câu</button>
+              <button type="button" data-count="60">60 câu</button>
+              <button type="button" data-count="0">Tất cả</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Thời gian làm bài</div>
+            <div class="pill-selector" id="mockTimeSelector">
+              <button type="button" data-minutes="45">45 phút</button>
+              <button type="button" data-minutes="60" class="active">60 phút</button>
+              <button type="button" data-minutes="90">90 phút</button>
+              <button type="button" data-minutes="0">∞ Không giới hạn</button>
+            </div>
+          </div>
+        </div>
+        <div class="mock-exam-footer">
+          <div class="mock-summary-pills" id="mockSummaryPills"></div>
+          <button class="btn btn-primary" id="startMockExamBtn" style="padding: 12px 26px; font-size: 15px;">🚀 Bắt đầu thi thử ngay</button>
+        </div>
+      </div>
+
+      <!-- Recent Exam History -->
+      <div id="historySection" class="hidden">
+        <div class="section-heading">
+          <span>📈 Lịch sử các lần thi thử</span>
+          <button class="btn btn-ghost btn-sm" id="clearHistoryBtn">Xóa lịch sử thi</button>
+        </div>
+        <div class="history-card">
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Options -->
+      <div class="settings-card">
+        <div class="settings-title">
+          <span>⚙️ Thiết lập chế độ kiểm tra</span>
+          <button class="btn btn-ghost btn-sm" id="resetProgressBtn" title="Xóa lịch sử đã làm trên trình duyệt">Xóa lịch sử học</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-group">
+            <div class="setting-label">Chế độ chấm điểm</div>
+            <div class="segmented" id="modeSegmented">
+              <button type="button" data-mode="practice" class="active">Luyện tập (Hiện đáp án ngay)</button>
+              <button type="button" data-mode="exam">Thi thử (Nộp bài mới chấm)</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-label">Đáp án cho ~25 câu lỗi Moodle (⚠️)</div>
+            <div class="segmented" id="keyModeSegmented">
+              <button type="button" data-keymode="tech" class="active">Chuẩn kỹ thuật (Khuyên dùng)</button>
+              <button type="button" data-keymode="moodle">Theo Key Moodle gốc</button>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <input type="checkbox" id="optShuffleQ" />
+            <span>Trộn thứ tự câu hỏi</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="optShuffleOpt" />
+            <span>Trộn thứ tự đáp án</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="optHideDup" />
+            <span>Ẩn câu trùng lặp nguyên văn (tinh gọn còn <span id="uniqueCountLabel">349</span> câu)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Comprehensive All-in-One Test -->
+      <div class="section-heading">
+        <span>🏆 Bài kiểm tra Tổng hợp Tất cả</span>
+      </div>
+      <div class="featured-quiz-card">
+        <div>
+          <span class="chapter-tag">Tất cả các chương • Không giới hạn thời gian</span>
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Bài kiểm tra Tổng hợp toàn bộ ngân hàng</h2>
+          <p style="font-size: 14px; color: var(--text-soft);">Bao gồm Phần 0 (Ghép nối) và toàn bộ Chương 1 đến Chương 6. Có bảng thống kê điểm mạnh/yếu chi tiết theo từng chương sau khi nộp bài.</p>
+          <div class="featured-meta" id="allQuizMeta"></div>
+        </div>
+        <div>
+          <button class="btn btn-primary" id="startAllBtn" style="padding: 12px 24px; font-size: 15px;">Bắt đầu bài tổng hợp →</button>
+        </div>
+      </div>
+
+      <!-- Per-Chapter Quizzes -->
+      <div class="section-heading">
+        <span>📚 Bài kiểm tra theo từng chương</span>
+      </div>
+      <div class="chapter-grid" id="chapterGrid"></div>
+
+      <!-- Smart Review Decks -->
+      <div class="section-heading">
+        <span>🎯 Ôn tập nhanh theo mục tiêu</span>
+      </div>
+      <div class="quick-decks" id="quickDecks"></div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="hidden">
+      <div class="quiz-layout">
+        <div class="quiz-main">
+          <div class="quiz-q-header">
+            <div class="quiz-q-meta">
+              <span class="q-num-badge" id="qCounter">Câu 1 / 50</span>
+              <span class="pill" id="qOrigBadge">Gốc: Câu 1</span>
+              <span class="pill" id="qTypeBadge">Chọn 1 đáp án</span>
+              <span class="pill" id="qSectionBadge"></span>
+            </div>
+            <button class="btn btn-sm" id="flagBtn" title="Đánh dấu câu hỏi để xem lại (Phím F)">☆ Đánh dấu</button>
+          </div>
+
+          <div class="question-prompt" id="qPrompt"></div>
+          <div class="q-images hidden" id="qImages"></div>
+
+          <div id="qOptionsContainer"></div>
+
+          <div id="qActionRow" class="hidden" style="margin-top: 16px;">
+            <button class="btn btn-primary" id="checkAnswerBtn">Kiểm tra đáp án</button>
+          </div>
+
+          <div id="qFeedback" class="feedback-box hidden"></div>
+          <div id="qWarning" class="warning-box hidden"></div>
+
+          <div class="quiz-footer">
+            <button class="btn" id="prevBtn">← Câu trước</button>
+            <div style="font-size: 12.5px; color: var(--text-soft);" id="shortcutHint">Phím tắt: ← / → chuyển câu • F đánh dấu</div>
+            <button class="btn btn-primary" id="nextBtn">Câu tiếp →</button>
+          </div>
+        </div>
+
+        <aside class="quiz-sidebar">
+          <div class="sidebar-timer" id="sidebarTimerBox">
+            <div>
+              <div class="timer-label" id="sidebarQuizName">Đang làm bài</div>
+              <div class="timer-label" id="sidebarTimerSub">∞ Không giới hạn thời gian</div>
+            </div>
+            <div class="timer-val" id="timerDisplay">00:00</div>
+          </div>
+
+          <div class="progress-row">
+            <span id="sidebarProgressText">Đã làm: 0 / 0</span>
+            <span id="sidebarModeLabel">Luyện tập</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="sidebarProgressFill" style="width: 0%;"></div>
+          </div>
+
+          <div class="palette-filters" id="paletteFilters">
+            <button type="button" class="palette-filter-btn active" data-filter="all">Tất cả</button>
+            <button type="button" class="palette-filter-btn" data-filter="unanswered">Chưa làm</button>
+            <button type="button" class="palette-filter-btn" data-filter="flagged">Đánh dấu</button>
+            <button type="button" class="palette-filter-btn" data-filter="wrong">Sai</button>
+          </div>
+
+          <div class="palette-grid" id="paletteGrid"></div>
+
+          <div class="sidebar-actions">
+            <button class="btn btn-success" id="submitQuizBtn">✓ Nộp bài &amp; Xem kết quả</button>
+            <button class="btn btn-sm" id="saveExitBtn">Lưu tạm &amp; Về trang chủ</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="hidden">
+      <div class="result-card">
+        <div class="result-top">
+          <div class="score-ring" id="scoreRing">
+            <div class="score-ring-inner">
+              <div class="score-big" id="resultScore10">0.0</div>
+              <div class="score-sub">thang 10</div>
+            </div>
+          </div>
+          <div class="result-summary">
+            <h2 id="resultTitle">Kết quả bài kiểm tra</h2>
+            <p id="resultSubtitle" style="color: var(--text-soft); font-size: 14.5px;"></p>
+            <div class="result-metrics" id="resultMetrics"></div>
+            <div class="result-actions">
+              <button class="btn btn-primary" id="reviewAllBtn">Xem lại toàn bộ bài làm</button>
+              <button class="btn btn-danger-outline hidden" id="retryWrongBtn">Làm lại các câu sai</button>
+              <button class="btn" id="retrySameBtn">Làm lại đề này</button>
+              <button class="btn" id="resultHomeBtn">Về trang chủ</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="breakdownWrap" class="hidden">
+          <div class="section-heading" style="margin-top: 20px; font-size: 16px;">📊 Phân tích kết quả theo chương</div>
+          <div class="breakdown-list" id="breakdownList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" title="Nhấn bất kỳ đâu để đóng">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="Sơ đồ phóng to" />
+    </div>
+  </div>
+
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
